@@ -12,6 +12,8 @@ on:
 
 jobs:
   deploy:
+    # Upstream's documentation site; the fork does not publish one.
+    if: github.repository == 'SnosMe/awakened-poe-trade'
     runs-on: ubuntu-latest
     permissions:
       pages: write

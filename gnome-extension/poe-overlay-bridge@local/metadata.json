@@ -1,7 +1,0 @@
-{
-  "uuid": "poe-overlay-bridge@local",
-  "name": "PoE Overlay Bridge",
-  "description": "Lets Path of Exile overlay tools (Awakened PoE Trade fork) work while the game runs as a native Wayland window: tracks the game window, grabs the tool's hotkeys only while the game is focused, and types a small fixed set of keys (copy, paste, chat, search) only into the focused game window.",
-  "shell-version": ["51"],
-  "url": ""
-}

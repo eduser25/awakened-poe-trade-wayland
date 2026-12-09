@@ -1,6 +1,9 @@
+# Fork: updates come from the fork's releases, never from upstream.
 publish:
-  - "github"
-productName: "Awakened PoE Trade"
+  - provider: "github"
+    owner: "eduser25"
+    repo: "awakened-poe-trade-wayland"
+productName: "Awakened PoE Trade (Wayland)"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3
@@ -24,6 +27,7 @@ win:
 linux:
   target:
   - "AppImage"
+  artifactName: "Awakened-PoE-Trade-Wayland-${version}.${ext}"
 mac:
   target:
   - target: "dmg"

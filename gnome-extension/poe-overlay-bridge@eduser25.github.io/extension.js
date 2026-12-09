@@ -3,7 +3,9 @@
 // On GNOME/Wayland a regular client cannot see other windows, grab global keys or type into
 // another window. This extension does exactly those three things, scoped to the game window:
 //
-//   - finds the game window by exact title and reports its focus, position and size;
+//   - finds the game window by exact title and reports its focus, position and size; only titles
+//     from the window-titles setting can be targeted, so a client cannot aim the other features at
+//     an unrelated window such as a terminal;
 //   - grabs the client's hotkeys only while the game window is focused;
 //   - types keys from a small allowlist, and only while the game window is focused;
 //   - streams the pointer position and modifier/button state, only while the game window or the
@@ -195,8 +197,8 @@ class Session {
     }
 
     matches(win) {
-        return !!win && this.title !== null && !win.is_override_redirect() &&
-            win.get_title() === this.title;
+        return !!win && this.title !== null && this._bridge.isAllowedTitle(this.title) &&
+            !win.is_override_redirect() && win.get_title() === this.title;
     }
 
     // Called by the bridge on focus changes, new windows and title changes.
@@ -427,7 +429,16 @@ export default class PoeOverlayBridgeExtension extends Extension {
     enable() {
         this._sessions = new Map(); // sender -> Session
         this._actionOwners = new Map(); // binding action -> Session
-        this._titleWatches = new Map(); // MetaWindow -> signal id
+        this._titleWatches = new Map(); // MetaWindow -> signal ids
+
+        this._settings = this.getSettings();
+        this._allowedTitles = new Set(this._settings.get_strv('window-titles'));
+        this._settingsSignal = this._settings.connect('changed::window-titles', () => {
+            this._allowedTitles = new Set(this._settings.get_strv('window-titles'));
+            // Re-match every session: a title may have been added or removed.
+            for (const session of this._sessions.values())
+                session.start(session.title);
+        });
 
         const seat = global.stage.context.get_backend().get_default_seat();
         this.keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
@@ -459,10 +470,17 @@ export default class PoeOverlayBridgeExtension extends Extension {
         this._dbus?.unexport();
         this._dbus = null;
         this.keyboard = null;
+        this._settings.disconnect(this._settingsSignal);
+        this._settings = null;
+        this._allowedTitles = null;
         log('disabled');
     }
 
     // ---- bookkeeping used by sessions ----
+
+    isAllowedTitle(title) {
+        return this._allowedTitles.has(title);
+    }
 
     ownAction(action, session) {
         this._actionOwners.set(action, session);
@@ -521,8 +539,16 @@ export default class PoeOverlayBridgeExtension extends Extension {
     }
 
     StartAsync([windowTitle], invocation) {
+        // The title is kept even when it is not allowed, so adding it in the preferences
+        // later takes effect without the client calling Start again.
         this._session(invocation, true).start(windowTitle);
-        invocation.return_value(null);
+        if (this.isAllowedTitle(windowTitle)) {
+            invocation.return_value(null);
+        } else {
+            invocation.return_error_literal(Gio.DBusError, Gio.DBusError.ACCESS_DENIED,
+                `Window title "${windowTitle}" is not in the PoE Overlay Bridge extension's ` +
+                'list of game titles. Add it in the extension\'s preferences.');
+        }
     }
 
     StopAsync(params, invocation) {

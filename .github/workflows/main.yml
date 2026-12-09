@@ -30,9 +30,12 @@ jobs:
 
   package:
     needs: renderer
+    permissions:
+      contents: write
     strategy:
       matrix:
-        os: [windows-2022, ubuntu-22.04, macos-15]
+        # Fork: Linux only (GNOME Wayland support). Upstream builds windows-2022 and macos-15 too.
+        os: [ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v6
@@ -50,11 +53,28 @@ jobs:
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Hash
-      if: ${{ startsWith(matrix.os, 'windows') }}
-      run: type .\main\dist\latest.yml
-    - name: Hash
-      if: ${{ startsWith(matrix.os, 'ubuntu') }}
       run: cat ./main/dist/latest-linux.yml
-    - name: Hash
-      if: ${{ startsWith(matrix.os, 'macos') }}
-      run: cat ./main/dist/latest-mac.yml
+
+  extension:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v6
+    - name: Pack GNOME extension
+      run: ./gnome-extension/pack.sh ./gnome-extension/dist
+    - uses: actions/upload-artifact@v7
+      with:
+        name: gnome-extension
+        path: ./gnome-extension/dist/*.zip
+    # Same rule as electron-builder's onTagOrDraft: attach to the draft release for this version, if any.
+    - name: Attach to draft release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        tag="v$(node -p "require('./main/package.json').version")"
+        if [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null)" = "true" ]; then
+          gh release upload "$tag" ./gnome-extension/dist/*.zip --clobber
+        else
+          echo "No draft release $tag; not attaching."
+        fi

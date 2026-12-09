@@ -1,0 +1,8 @@
+{
+  "uuid": "poe-overlay-bridge@eduser25.github.io",
+  "name": "PoE Overlay Bridge",
+  "description": "Lets Path of Exile overlay tools work while the game runs as a native Wayland window, for example under Proton with Wine's Wayland driver.\n\nMade for Awakened PoE Trade (Wayland), a fork of Awakened PoE Trade. The extension tracks the game window, grabs the tool's hotkeys only while the game is focused, and types a small fixed set of keys (copy, paste, chat, search) only into the focused game window. Only windows with a game title from the preferences can be targeted.",
+  "shell-version": ["51"],
+  "url": "https://github.com/eduser25/awakened-poe-trade-wayland",
+  "settings-schema": "org.gnome.shell.extensions.poe-overlay-bridge"
+}

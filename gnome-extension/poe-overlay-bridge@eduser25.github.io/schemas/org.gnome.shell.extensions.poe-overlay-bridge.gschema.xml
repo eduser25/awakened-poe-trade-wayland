@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.poe-overlay-bridge"
+          path="/org/gnome/shell/extensions/poe-overlay-bridge/">
+    <key name="window-titles" type="as">
+      <default>['Path of Exile', 'Path of Exile 2']</default>
+      <summary>Game window titles</summary>
+      <description>Exact titles of the game windows an overlay tool may target. Hotkeys, typed keys and pointer tracking only ever apply to a window with one of these titles.</description>
+    </key>
+  </schema>
+</schemalist>

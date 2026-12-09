@@ -19,13 +19,13 @@ If your game runs under XWayland, or you're on Windows or macOS, use [upstream A
 
 ## Install
 
-1. **Extension.** Install **PoE Overlay Bridge** from [extensions.gnome.org](https://extensions.gnome.org/) once it's approved there (review pending), or from the `poe-overlay-bridge@eduser25.github.io.shell-extension.zip` in the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest):
+1. **Extension.** Install **PoE Overlay Bridge** from [extensions.gnome.org](https://extensions.gnome.org/) once it's approved there (review pending), or from the `poe-overlay-bridge@eduser25.github.io.shell-extension.zip` in the [latest release](https://github.com/eduser25/awakened-poe-trade/releases/latest):
    ```sh
    gnome-extensions install --force poe-overlay-bridge@eduser25.github.io.shell-extension.zip
    gnome-extensions enable poe-overlay-bridge@eduser25.github.io
    ```
    Then log out and back in: GNOME on Wayland only loads newly installed extensions at login.
-2. **App.** Download `Awakened-PoE-Trade-<version>.AppImage` from the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest), then:
+2. **App.** Download `Awakened-PoE-Trade-<version>.AppImage` from the [latest release](https://github.com/eduser25/awakened-poe-trade/releases/latest), then:
    ```sh
    chmod +x Awakened-PoE-Trade-*.AppImage
    ./Awakened-PoE-Trade-*.AppImage
@@ -50,7 +50,7 @@ Not supported yet: stash tab scrolling with the mouse wheel.
 - The extension logs to the journal: `journalctl --user -b | grep poe-overlay-bridge`.
 - `APT_GNOME_BRIDGE=0` makes the app ignore the extension and use upstream's X11 input path, for games running under XWayland.
 
-Report problems with the Wayland/GNOME support [here](https://github.com/eduser25/awakened-poe-trade-wayland/issues), not upstream.
+Report problems with the Wayland/GNOME support [here](https://github.com/eduser25/awakened-poe-trade/issues), not upstream.
 
 ## How it fits together
 

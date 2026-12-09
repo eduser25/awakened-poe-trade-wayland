@@ -6,8 +6,8 @@
       <p class="text-gray-500">Unofficial fork of <a class="border-b" href="https://github.com/SnosMe/awakened-poe-trade" target="_blank">Awakened PoE Trade</a> by Alexander Drozdov</p>
       <p class="">{{ t('app.version', [version]) }}</p>
       <div class="flex gap-2">
-        <a class="border-b" href="https://github.com/eduser25/awakened-poe-trade-wayland/releases" target="_blank">{{ t('app.release_notes') }}</a>
-        <a class="border-b" href="https://github.com/eduser25/awakened-poe-trade-wayland/issues" target="_blank">{{ t('app.report_bug') }}</a>
+        <a class="border-b" href="https://github.com/eduser25/awakened-poe-trade/releases" target="_blank">{{ t('app.release_notes') }}</a>
+        <a class="border-b" href="https://github.com/eduser25/awakened-poe-trade/issues" target="_blank">{{ t('app.report_bug') }}</a>
       </div>
     </div>
     <div class="border border-gray-600 rounded p-2 whitespace-nowrap min-w-min w-72">
@@ -39,7 +39,7 @@ function checkForUpdates () {
 }
 
 function openDownloadPage () {
-  window.open('https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest')
+  window.open('https://github.com/eduser25/awakened-poe-trade/releases/latest')
 }
 
 function quitAndInstall () {

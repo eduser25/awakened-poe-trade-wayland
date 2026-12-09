@@ -15,21 +15,28 @@ If your game runs under XWayland, or you're on Windows or macOS, use [upstream A
 ## Requirements
 
 - GNOME Shell 51 on Wayland
-- Path of Exile running as a native Wayland window
+- Path of Exile running as a native Wayland window. With Proton, set the launch option `PROTON_ENABLE_WAYLAND=1 %command%` (Proton 10 or newer). The game needs no X11 access, so this also works when the game runs in a sandbox without X11.
 
 ## Install
 
-1. Install the **PoE Overlay Bridge** extension, either from [extensions.gnome.org](https://extensions.gnome.org/) or from the zip in the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest):
+1. **Extension.** Install **PoE Overlay Bridge** from [extensions.gnome.org](https://extensions.gnome.org/) once it's approved there (review pending), or from the `poe-overlay-bridge@eduser25.github.io.shell-extension.zip` in the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest):
    ```sh
    gnome-extensions install --force poe-overlay-bridge@eduser25.github.io.shell-extension.zip
-   ```
-   Then log out and back in, and enable it:
-   ```sh
    gnome-extensions enable poe-overlay-bridge@eduser25.github.io
    ```
-2. Download the AppImage from the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest), make it executable, and run it.
+   Then log out and back in: GNOME on Wayland only loads newly installed extensions at login.
+2. **App.** Download `Awakened-PoE-Trade-<version>.AppImage` from the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest), then:
+   ```sh
+   chmod +x Awakened-PoE-Trade-*.AppImage
+   ./Awakened-PoE-Trade-*.AppImage
+   ```
+   It updates itself from this fork's releases.
 
 The fork uses the same settings folder as upstream (`~/.config/awakened-poe-trade`), so your settings carry over. Run only one of the two at a time.
+
+### Localized game clients
+
+The extension only works with windows whose title is exactly `Path of Exile` or `Path of Exile 2`. If your client's window title is different, add it in the extension's preferences (`gnome-extensions prefs poe-overlay-bridge@eduser25.github.io`) and set the same title in the app's settings (General → PoE window title, then restart the app).
 
 ## Status
 
@@ -37,13 +44,29 @@ Tested: price check (hold and locked), overlay toggle, chat commands.
 Not tested yet: stash search and the other widgets.
 Not supported yet: stash tab scrolling with the mouse wheel.
 
-Versions are `<upstream version>-wayland.<n>`: `3.30.103-wayland.1` is upstream 3.30.103 plus the Wayland support. The app updates itself from this fork's releases only.
+## Troubleshooting
+
+- The app log (tray menu → Open config folder → `logs.txt`) says `Using GNOME extension "PoE Overlay Bridge"` when the extension was found. If it says the extension was not found, check `gnome-extensions info poe-overlay-bridge@eduser25.github.io`.
+- The extension logs to the journal: `journalctl --user -b | grep poe-overlay-bridge`.
+- `APT_GNOME_BRIDGE=0` makes the app ignore the extension and use upstream's X11 input path, for games running under XWayland.
 
 Report problems with the Wayland/GNOME support [here](https://github.com/eduser25/awakened-poe-trade-wayland/issues), not upstream.
 
+## How it fits together
+
+- `gnome-extension/poe-overlay-bridge@eduser25.github.io/`: the GNOME Shell extension. It exports `org.gnome.Shell.Extensions.PoeOverlayBridge` on the session bus (via `org.gnome.Shell`). `gnome-extension/pack.sh` builds the zip.
+- `main/src/platform/`: the app's input backends, `UiohookInput` (upstream behaviour) and `GnomeInput` (through the extension), chosen at startup.
+- Everything else is upstream. See [DEVELOPING.md](./DEVELOPING.md) for building.
+
+Versions are `<upstream version>-wayland.<n>`: `3.30.103-wayland.1` is upstream 3.30.103 plus the Wayland support.
+
+## License and credits
+
+MIT, like upstream. Awakened PoE Trade is by [Alexander Drozdov (SnosMe)](https://github.com/SnosMe/awakened-poe-trade); this fork only adds the Wayland/GNOME support and is not affiliated with upstream or with Grinding Gear Games.
+
 ---
 
-*Upstream README follows.*
+*Upstream README follows. Its download link is for upstream, which does not include the Wayland support.*
 
 # ![Awakener's Orb](https://web.poecdn.com/image/Art/2DItems/Currency/TransferOrb.png) Awakened PoE Trade
 

@@ -53,7 +53,7 @@ jobs:
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Hash
-      run: cat ./main/dist/latest-linux.yml
+      run: cat ./main/dist/*-linux.yml
 
   extension:
     runs-on: ubuntu-latest

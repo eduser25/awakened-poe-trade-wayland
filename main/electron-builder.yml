@@ -2,7 +2,7 @@
 publish:
   - provider: "github"
     owner: "eduser25"
-    repo: "awakened-poe-trade"
+    repo: "awakened-poe-trade-wayland"
     # Fork versions are <upstream version>-wayland.<n>, e.g. 3.30.103-wayland.1, so they never
     # clash with upstream tags. The updater then reads wayland-linux.yml from fork releases.
     channel: "wayland"

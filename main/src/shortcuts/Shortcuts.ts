@@ -1,6 +1,5 @@
-import { screen, globalShortcut } from 'electron'
-import { uIOhook, UiohookKey, UiohookWheelEvent } from 'uiohook-napi'
-import { isModKey, KeyToElectron, mergeTwoHotkeys } from '../../../ipc/KeyToCode'
+import { UiohookKey, UiohookWheelEvent } from 'uiohook-napi'
+import { isModKey, mergeTwoHotkeys } from '../../../ipc/KeyToCode'
 import { typeInChat, stashSearch } from './text-box'
 import { WidgetAreaTracker } from '../windowing/WidgetAreaTracker'
 import { HostClipboard } from './HostClipboard'
@@ -11,6 +10,7 @@ import type { OverlayWindow } from '../windowing/OverlayWindow'
 import type { GameWindow } from '../windowing/GameWindow'
 import type { GameConfig } from '../host-files/GameConfig'
 import type { ServerEvents } from '../server'
+import type { InputBackend, ShortcutRegistration } from '../platform/InputBackend'
 
 type UiohookKeyT = keyof typeof UiohookKey
 const UiohookToName = Object.fromEntries(Object.entries(UiohookKey).map(([k, v]) => ([v, k])))
@@ -18,6 +18,7 @@ const UiohookToName = Object.fromEntries(Object.entries(UiohookKey).map(([k, v])
 export class Shortcuts {
   private actions: ShortcutAction[] = []
   private stashScroll = false
+  private warnedNoWheel = false
   private logKeys = false
   private areaTracker: WidgetAreaTracker
   private clipboard: HostClipboard
@@ -27,10 +28,11 @@ export class Shortcuts {
     overlay: OverlayWindow,
     poeWindow: GameWindow,
     gameConfig: GameConfig,
-    server: ServerEvents
+    server: ServerEvents,
+    input: InputBackend
   ) {
     const ocrWorker = await OcrWorker.create()
-    const shortcuts = new Shortcuts(logger, overlay, poeWindow, gameConfig, server, ocrWorker)
+    const shortcuts = new Shortcuts(logger, overlay, poeWindow, gameConfig, server, ocrWorker, input)
     return shortcuts
   }
 
@@ -40,9 +42,10 @@ export class Shortcuts {
     private poeWindow: GameWindow,
     private gameConfig: GameConfig,
     private server: ServerEvents,
-    private ocrWorker: OcrWorker
+    private ocrWorker: OcrWorker,
+    private input: InputBackend
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay)
+    this.areaTracker = new WidgetAreaTracker(server, overlay, input)
     this.clipboard = new HostClipboard(logger)
 
     this.poeWindow.on('active-change', (isActive) => {
@@ -59,28 +62,28 @@ export class Shortcuts {
 
     this.server.onEventAnyClient('CLIENT->MAIN::user-action', (e) => {
       if (e.action === 'stash-search') {
-        stashSearch(e.text, this.clipboard, this.overlay)
+        stashSearch(e.text, this.clipboard, this.overlay, this.input)
       }
     })
 
-    uIOhook.on('keydown', (e) => {
+    this.input.on('keydown', (e) => {
       if (!this.logKeys) return
       const pressed = eventToString(e)
       this.logger.write(`debug [Shortcuts] Keydown ${pressed}`)
     })
-    uIOhook.on('keyup', (e) => {
+    this.input.on('keyup', (e) => {
       if (!this.logKeys) return
       this.logger.write(`debug [Shortcuts] Keyup ${UiohookToName[e.keycode] || 'not_supported_key'}`)
     })
 
-    uIOhook.on('wheel', (e) => {
+    this.input.on('wheel', (e) => {
       if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return
 
       if (!isStashArea(e, this.poeWindow)) {
         if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight)
+          this.input.keyTap(UiohookKey.ArrowRight)
         } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft)
+          this.input.keyTap(UiohookKey.ArrowLeft)
         }
       }
     })
@@ -94,6 +97,10 @@ export class Shortcuts {
     language: string
   ) {
     this.stashScroll = stashScroll
+    if (stashScroll && !this.input.supportsWheel && !this.warnedNoWheel) {
+      this.warnedNoWheel = true
+      this.logger.write(`warn [Shortcuts] Stash tab scrolling is not supported with the ${this.input.name} input backend yet.`)
+    }
     this.logKeys = logKeys
     this.clipboard.updateOptions(restoreClipboard)
     this.ocrWorker.updateOptions(language)
@@ -128,35 +135,37 @@ export class Shortcuts {
   }
 
   private register () {
-    for (const entry of this.actions) {
-      const isOk = globalShortcut.register(shortcutToElectron(entry.shortcut), () => {
+    const registrations: ShortcutRegistration[] = this.actions.map(entry => ({
+      shortcut: entry.shortcut,
+      testOnly: entry.action.type === 'test-only',
+      handler: () => {
         if (this.logKeys) {
           this.logger.write(`debug [Shortcuts] Action type: ${entry.action.type}`)
         }
 
         if (entry.keepModKeys) {
           const nonModKey = entry.shortcut.split(' + ').filter(key => !isModKey(key))[0]
-          uIOhook.keyToggle(UiohookKey[nonModKey as UiohookKeyT], 'up')
+          this.input.keyToggle(UiohookKey[nonModKey as UiohookKeyT], 'up')
         } else {
-          entry.shortcut.split(' + ').reverse().forEach(key => { uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], 'up') })
+          entry.shortcut.split(' + ').reverse().forEach(key => { this.input.keyToggle(UiohookKey[key as UiohookKeyT], 'up') })
         }
 
         if (entry.action.type === 'toggle-overlay') {
           this.areaTracker.removeListeners()
           this.overlay.toggleActiveState()
         } else if (entry.action.type === 'paste-in-chat') {
-          typeInChat(entry.action.text, entry.action.send, this.clipboard)
+          typeInChat(entry.action.text, entry.action.send, this.clipboard, this.input)
         } else if (entry.action.type === 'trigger-event') {
           this.server.sendEventTo('broadcast', {
             name: 'MAIN->CLIENT::widget-action',
             payload: { target: entry.action.target }
           })
         } else if (entry.action.type === 'stash-search') {
-          stashSearch(entry.action.text, this.clipboard, this.overlay)
+          stashSearch(entry.action.text, this.clipboard, this.overlay, this.input)
         } else if (entry.action.type === 'copy-item') {
           const { action } = entry
 
-          const pressPosition = screen.getCursorScreenPoint()
+          const pressPosition = this.input.cursorScreenPoint()
 
           this.clipboard.readItemText()
             .then(clipboard => {
@@ -171,6 +180,7 @@ export class Shortcuts {
             }).catch(() => {})
 
           pressKeysToCopyItemText(
+            this.input,
             (entry.keepModKeys) ? entry.shortcut.split(' + ').filter(key => isModKey(key)) : undefined,
             this.gameConfig.showModsKey
           )
@@ -196,24 +206,22 @@ export class Shortcuts {
             })
           }).catch(() => {})
         }
-      })
-
-      if (!isOk) {
-        this.logger.write(`error [Shortcuts] Failed to register a shortcut "${entry.shortcut}". It is already registered by another application.`)
       }
+    }))
 
-      if (entry.action.type === 'test-only') {
-        globalShortcut.unregister(shortcutToElectron(entry.shortcut))
+    this.input.registerShortcuts(registrations).then((failed) => {
+      for (const shortcut of failed) {
+        this.logger.write(`error [Shortcuts] Failed to register a shortcut "${shortcut}". It is already registered by another application.`)
       }
-    }
+    }).catch(() => {})
   }
 
   private unregister () {
-    globalShortcut.unregisterAll()
+    this.input.unregisterShortcuts()
   }
 }
 
-function pressKeysToCopyItemText (pressedModKeys: string[] = [], showModsKey: string) {
+function pressKeysToCopyItemText (input: InputBackend, pressedModKeys: string[] = [], showModsKey: string) {
   // 3.29: Copying an item's text now always copies the advanced description format.
   showModsKey = 'Ctrl'
 
@@ -230,15 +238,15 @@ function pressKeysToCopyItemText (pressedModKeys: string[] = [], showModsKey: st
   }
 
   for (const key of keys) {
-    uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], 'down')
+    input.keyToggle(UiohookKey[key as UiohookKeyT], 'down')
   }
 
   // finally press `C` to copy text
-  uIOhook.keyTap(UiohookKey.C)
+  input.keyTap(UiohookKey.C)
 
   keys.reverse()
   for (const key of keys) {
-    uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], 'up')
+    input.keyToggle(UiohookKey[key as UiohookKeyT], 'up')
   }
 }
 
@@ -267,11 +275,4 @@ function eventToString (e: { keycode: number, ctrlKey: boolean, altKey: boolean,
   else if (shiftKey) code = `Shift + ${code}`
 
   return code
-}
-
-function shortcutToElectron (shortcut: string) {
-  return shortcut
-    .split(' + ')
-    .map(k => KeyToElectron[k as keyof typeof KeyToElectron])
-    .join('+')
 }

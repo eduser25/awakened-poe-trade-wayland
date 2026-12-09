@@ -1,4 +1,5 @@
-import { uIOhook, UiohookKey } from 'uiohook-napi'
+import { UiohookKey } from 'uiohook-napi'
+import type { InputBackend } from '../platform/InputBackend'
 import type { ServerEvents } from '../server'
 import type { GameConfig } from '../host-files/GameConfig'
 import type { OverlayWindow } from './OverlayWindow'
@@ -10,9 +11,10 @@ export class OverlayVisibility {
   constructor (
     private server: ServerEvents,
     private overlay: OverlayWindow,
-    private gameConfig: GameConfig
+    private gameConfig: GameConfig,
+    input: InputBackend
   ) {
-    uIOhook.on('keydown', (e) => {
+    input.on('keydown', (e) => {
       if (e.altKey && !e.shiftKey && !e.ctrlKey && e.keycode === UiohookKey.Alt) {
         this.makeInvisible()
       } else {
@@ -20,11 +22,11 @@ export class OverlayVisibility {
       }
     })
 
-    uIOhook.on('keyup', (e) => {
+    input.on('keyup', (e) => {
       if (!e.altKey) { this.makeVisible() }
     })
 
-    uIOhook.on('mousemove', (e) => {
+    input.on('mousemove', (e) => {
       if (!e.altKey) { this.makeVisible() }
     })
   }

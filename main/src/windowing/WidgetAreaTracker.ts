@@ -1,5 +1,6 @@
 import { Rectangle, Point, screen } from 'electron'
-import { uIOhook, UiohookMouseEvent } from 'uiohook-napi'
+import type { UiohookMouseEvent } from 'uiohook-napi'
+import type { InputBackend } from '../platform/InputBackend'
 import type { OverlayWindow } from './OverlayWindow'
 import type { ServerEvents } from '../server'
 
@@ -11,7 +12,8 @@ export class WidgetAreaTracker {
 
   constructor (
     private server: ServerEvents,
-    private overlay: OverlayWindow
+    private overlay: OverlayWindow,
+    private input: InputBackend
   ) {
     this.server.onEventAnyClient('OVERLAY->MAIN::track-area', (opts) => {
       this.holdKey = opts.holdKey
@@ -32,14 +34,14 @@ export class WidgetAreaTracker {
       }
 
       this.removeListeners()
-      uIOhook.addListener('mousemove', this.handleMouseMove)
-      uIOhook.addListener('mousedown', this.handleMouseDown)
+      this.input.on('mousemove', this.handleMouseMove)
+      this.input.on('mousedown', this.handleMouseDown)
     })
   }
 
   removeListeners () {
-    uIOhook.removeListener('mousemove', this.handleMouseMove)
-    uIOhook.removeListener('mousedown', this.handleMouseDown)
+    this.input.removeListener('mousemove', this.handleMouseMove)
+    this.input.removeListener('mousedown', this.handleMouseDown)
   }
 
   private readonly handleMouseMove = (e: UiohookMouseEvent) => {

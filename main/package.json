@@ -21,6 +21,7 @@
     "uiohook-napi": "1.5.5"
   },
   "devDependencies": {
+    "@homebridge/dbus-native": "^0.7.9",
     "@types/ini": "^4.1.1",
     "@types/node": "^24.12.2",
     "@types/ws": "^8.18.1",

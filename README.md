@@ -37,6 +37,8 @@ Tested: price check (hold and locked), overlay toggle, chat commands.
 Not tested yet: stash search and the other widgets.
 Not supported yet: stash tab scrolling with the mouse wheel.
 
+Versions are `<upstream version>-wayland.<n>`: `3.30.103-wayland.1` is upstream 3.30.103 plus the Wayland support. The app updates itself from this fork's releases only.
+
 Report problems with the Wayland/GNOME support [here](https://github.com/eduser25/awakened-poe-trade-wayland/issues), not upstream.
 
 ---

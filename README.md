@@ -2,6 +2,8 @@
 
 An unofficial fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) that works while Path of Exile runs as a **native Wayland window on GNOME**, for example under Proton with Wine's Wayland driver (`PROTON_ENABLE_WAYLAND=1`).
 
+The Wayland support (the GNOME Shell extension and the app changes) was built with AI assistance (Claude), and tested in game on GNOME 51.
+
 It has the same features as upstream; the only change is how it talks to the game. On a Wayland session, apps can't see other windows, grab global hotkeys or type into another window, so stock Awakened PoE Trade can't reach a game that doesn't run under XWayland. This fork does those three things through a small GNOME Shell extension, **PoE Overlay Bridge**, which only acts on the game window:
 
 - it grabs the app's hotkeys only while the game window is focused;

@@ -9,6 +9,8 @@ on:
     paths-ignore:
       - 'docs/**'
       - README.md
+  # Fork: lets a release be rebuilt from the Actions tab.
+  workflow_dispatch:
 
 jobs:
   renderer:

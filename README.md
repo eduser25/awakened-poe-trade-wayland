@@ -14,6 +14,8 @@ The app itself still runs under XWayland, like upstream on Linux.
 
 If your game runs under XWayland, or you're on Windows or macOS, use [upstream Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) instead.
 
+For Path of Exile 2 there is [Exiled Exchange 2 (Wayland)](https://github.com/eduser25/exiled-exchange-2-wayland), which uses the same extension.
+
 ## Requirements
 
 - GNOME Shell 51 on Wayland

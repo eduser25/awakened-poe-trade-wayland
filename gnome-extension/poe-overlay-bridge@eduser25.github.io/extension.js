@@ -1,4 +1,6 @@
-// PoE Overlay Bridge: GNOME Shell side of the Awakened PoE Trade fork's GNOME/Wayland support.
+// PoE Overlay Bridge: GNOME Shell side of the GNOME/Wayland support in the Awakened PoE Trade
+// fork (Path of Exile 1) and the Exiled Exchange 2 fork (Path of Exile 2). Both can be
+// connected at once; each gets its own session.
 //
 // On GNOME/Wayland a regular client cannot see other windows, grab global keys or type into
 // another window. This extension does exactly those three things, scoped to the game window:
@@ -31,7 +33,7 @@ const IFACE_NAME = 'org.gnome.Shell.Extensions.PoeOverlayBridge';
 const KEY_STEP_MS = 10;
 const POINTER_POLL_MS = 16;
 
-// Keys a client may type into the game: everything Awakened PoE Trade sends
+// Keys a client may type into the game: everything Awakened PoE Trade and Exiled Exchange 2 send
 // (item copy, chat macros, stash search, stash tab scrolling). evdev codes.
 const SENDABLE_KEYS = {
     Ctrl: 29, Shift: 42, Alt: 56,

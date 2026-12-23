@@ -23,7 +23,7 @@ For Path of Exile 2 there is [Exiled Exchange 2 (Wayland)](https://github.com/ed
 
 ## Install
 
-1. **Extension.** Install **PoE Overlay Bridge** from [extensions.gnome.org](https://extensions.gnome.org/) once it's approved there (review pending), or from the `poe-overlay-bridge@eduser25.github.io.shell-extension.zip` in the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest):
+1. **Extension.** Install **PoE Overlay Bridge** from the `poe-overlay-bridge@eduser25.github.io.shell-extension.zip` in the [latest release](https://github.com/eduser25/awakened-poe-trade-wayland/releases/latest):
    ```sh
    gnome-extensions install --force poe-overlay-bridge@eduser25.github.io.shell-extension.zip
    gnome-extensions enable poe-overlay-bridge@eduser25.github.io
